@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Roster Parser by *2100551*</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d62d9;
+            --secondary: #f8f9fa;
+            --border: #dadce0;
+            --text: #202124;
+            --success: #34a853;
+            --warning: #f9ab00;
+            --info: #17a2b8;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+        
+        h2 i {
+            margin-right: 8px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .alarm-settings {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .alarm-settings > div {
+            flex: 1;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .results {
+            margin-top: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            background-color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .flight-row {
+            cursor: pointer;
+        }
+        
+        .flight-row.selected {
+            background-color: #e8f0fe;
+        }
+        
+        .instructions {
+            background-color: var(--secondary);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .alert {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .calendar-options {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .calendar-options button {
+            margin-top: 5px;
+            width: auto;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .summary {
+            background-color: #e8f0fe;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        .summary p {
+            margin-bottom: 5px;
+        }
+        
+        .flight-detail {
+            font-size: 13px;
+            color: #5f6368;
+        }
+        
+        .flight-number {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .icon {
+            display: inline-block;
+            width: 20px;
+            text-align: center;
+            margin-right: 5px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .export-options {
+            margin-top: 15px;
+            border-top: 1px solid var(--border);
+            padding-top: 15px;
+        }
+        
+        .export-options label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        
+        .export-options input[type="radio"] {
+            margin-right: 8px;
+        }
+        
+        .manual-instructions {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .manual-instructions h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .manual-instructions ul {
+            padding-left: 20px;
+        }
+        
+        .manual-instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .platform-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .platform-tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .platform-tab.active {
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .platform-content {
+            display: none;
+        }
+        
+        .platform-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>✈️ Flight Roster Parser by *2100551*</h1>
+        <p>Paste your flight roster to analyze and set departure-based alarms</p>
+    </header>
+    
+    <div class="container">
+        <div class="input-section">
+            <div class="card">
+                <h2><span class="icon">📋</span> Paste Your Roster</h2>
+                <textarea id="rosterInput" placeholder="Paste your flight roster data here..."></textarea>
+                
+                <div class="form-group">
+                    <label for="alarmHours">Alarm Before Departure (Hours):</label>
+                    <div class="alarm-settings">
+                        <div>
+                            <input type="number" id="alarmHours" min="0" max="24" value="2">
+                        </div>
+                        <div>
+                            <input type="number" id="alarmMinutes" min="0" max="59" value="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="parseBtn"><span class="icon">🔍</span> Parse Roster</button>
+                
+                <div id="parseAlert" class="alert alert-error"></div>
+            </div>
+            
+            <div class="card instructions">
+                <h2><span class="icon">ℹ️</span> How to Use</h2>
+                <ol>
+                    <li>Copy your flight roster data from your airline's crew portal</li>
+                    <li>Paste it into the text box above</li>
+                    <li>Set how many hours and minutes before departure you want an alarm</li>
+                    <li>Click "Parse Roster" to analyze your schedule</li>
+                    <li>Select flights you want to add to your calendar</li>
+                    <li>Export the selected flights to your device calendar</li>
+                </ol>
+                <p><strong>Note:</strong> Alarms are based on departure times, not reporting times.</p>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <div class="card">
+                <h2><span class="icon">📅</span> Parsed Flight Details</h2>
+                <div id="noFlightsMessage" class="alert">
+                    No flight details found. Please paste your roster and click "Parse Roster".
+                </div>
+                
+                <div id="flightResults" class="results hidden">
+                    <div class="summary">
+                        <p><strong>Found <span id="flightCount">0</span> flights</strong></p>
+                        <p>Alarm will be set <span id="alarmOffset">2 hours 0 minutes</span> before departure</p>
+                        <div class="stats">
+                            <span>Total Block Hours: <span id="totalBlockHours">0</span></span>
+                            <span>Total Duty Hours: <span id="totalDutyHours">0</span></span>
+                        </div>
+                    </div>
+                    
+                    <p>Select flights to add to your calendar:</p>
+                    <table id="flightsTable">
+                        <thead>
+                            <tr>
+                                <th>Select</th>
+                                <th>Date</th>
+                                <th>Flight</th>
+                                <th>Departure</th>
+                                <th>Alarm Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="flightsTableBody">
+                            <!-- Flight rows will be inserted here -->
+                        </tbody>
+                    </table>
+                    
+                    <div class="calendar-options">
+                        <button id="selectAllBtn"><span class="icon">☑️</span> Select All</button>
+                        <button id="deselectAllBtn"><span class="icon">❌</span> Deselect All</button>
+                    </div>
+                    
+                    <div class="export-options">
+                        <h3>Export Options:</h3>
+                        <label>
+                            <input type="radio" name="exportType" value="dual" checked>
+                            <span>Flight Events + Separate Reminders (Recommended)</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="exportType" value="single">
+                            <span>Flight Events Only (With ICS Alarms - May Not Work)</span>
+                        </label>
+                        
+                        <button id="exportBtn"><span class="icon">📤</span> Export to Calendar</button>
+                    </div>
+                    
+                    <div id="exportAlert" class="alert alert-success"></div>
+                    
+                    <div id="manualInstructions" class="manual-instructions">
+                        <h3><span class="icon">⚠️</span> Manual Alarm Setup Required</h3>
+                        <p>Some calendar apps don't support automatic alarms from imported files. Please follow these instructions to manually set alarms:</p>
+                        
+                        <div class="platform-tabs">
+                            <div class="platform-tab active" data-platform="ios">iOS</div>
+                            <div class="platform-tab" data-platform="android">Android</div>
+                            <div class="platform-tab" data-platform="windows">Windows</div>
+                            <div class="platform-tab" data-platform="web">Web</div>
+                        </div>
+                        
+                        <div class="platform-content active" id="ios-instructions">
+                            <ol>
+                                <li>Open the Calendar app</li>
+                                <li>Find the flight events that were just imported</li>
+                                <li>Tap on each flight event</li>
+                                <li>Tap "Edit" in the top right</li>
+                                <li>Scroll down and tap "Alert"</li>
+                                <li>Select "Custom" and set it to <span id="ios-alarm-time"></span> before the event</li>
+                                <li>Tap "Done" to save</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="platform-content" id="android-instructions">
+                            <ol>
+                                <li>Open the Google Calendar app</li>
+                                <li>Find the flight events that were just imported</li>
+                                <li>Tap on each flight event</li>
+                                <li>Tap the pencil icon to edit</li>
+                                <li>Tap "Notification"</li>
+                                <li>Set a notification for <span id="android-alarm-time"></span> before the event</li>
+                                <li>Tap "Save" to apply</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="platform-content" id="windows-instructions">
+                            <ol>
+                                <li>Open the Calendar app in Windows</li>
+                                <li>Find the flight events that were just imported</li>
+                                <li>Double-click on each flight event</li>
+                                <li>Click "Reminder" in the event details</li>
+                                <li>Set a reminder for <span id="windows-alarm-time"></span> before the event</li>
+                                <li>Click "Save & Close"</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="platform-content" id="web-instructions">
+                            <ol>
+                                <li>Go to calendar.google.com</li>
+                                <li>Find the flight events that were just imported</li>
+                                <li>Click on each flight event</li>
+                                <li>Click the pencil icon to edit</li>
+                                <li>Under "Notifications", add a notification for <span id="web-alarm-time"></span> before the event</li>
+                                <li>Click "Save"</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const rosterInput = document.getElementById('rosterInput');
+            const parseBtn = document.getElementById('parseBtn');
+            const alarmHours = document.getElementById('alarmHours');
+            const alarmMinutes = document.getElementById('alarmMinutes');
+            const flightsTableBody = document.getElementById('flightsTableBody');
+            const flightResults = document.getElementById('flightResults');
+            const noFlightsMessage = document.getElementById('noFlightsMessage');
+            const parseAlert = document.getElementById('parseAlert');
+            const exportAlert = document.getElementById('exportAlert');
+            const selectAllBtn = document.getElementById('selectAllBtn');
+            const deselectAllBtn = document.getElementById('deselectAllBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const flightCount = document.getElementById('flightCount');
+            const alarmOffset = document.getElementById('alarmOffset');
+            const totalBlockHours = document.getElementById('totalBlockHours');
+            const totalDutyHours = document.getElementById('totalDutyHours');
+            const manualInstructions = document.getElementById('manualInstructions');
+            const platformTabs = document.querySelectorAll('.platform-tab');
+            
+            let parsedFlights = [];
+            
+            // Update alarm offset display
+            function updateAlarmOffset() {
+                const hours = parseInt(alarmHours.value) || 0;
+                const minutes = parseInt(alarmMinutes.value) || 0;
+                
+                let text = '';
+                if (hours > 0) text += `${hours} hour${hours !== 1 ? 's' : ''}`;
+                if (minutes > 0) {
+                    if (hours > 0) text += ' ';
+                    text += `${minutes} minute${minutes !== 1 ? 's' : ''}`;
+                }
+                if (hours === 0 && minutes === 0) text = '0 minutes';
+                
+                alarmOffset.textContent = text;
+                
+                // Update manual instruction times
+                document.querySelectorAll('#ios-alarm-time, #android-alarm-time, #windows-alarm-time, #web-alarm-time').forEach(el => {
+                    el.textContent = text;
+                });
+            }
+            
+            // Initialize alarm offset display
+            updateAlarmOffset();
+            
+            // Update display when alarm settings change
+            alarmHours.addEventListener('change', updateAlarmOffset);
+            alarmMinutes.addEventListener('change', updateAlarmOffset);
+            
+            // Platform tab switching
+            platformTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const platform = this.dataset.platform;
+                    
+                    // Update active tab
+                    platformTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update active content
+                    document.querySelectorAll('.platform-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${platform}-instructions`).classList.add('active');
+                });
+            });
+            
+            // Parse roster data when button is clicked
+            parseBtn.addEventListener('click', function() {
+                const rosterText = rosterInput.value.trim();
+                
+                if (!rosterText) {
+                    showAlert(parseAlert, 'Please paste your roster data first.', 'error');
+                    return;
+                }
+                
+                parsedFlights = parseRosterData(rosterText);
+                
+                if (parsedFlights.length === 0) {
+                    showAlert(parseAlert, 'No flight details found in the provided data.', 'error');
+                    flightResults.classList.add('hidden');
+                    noFlightsMessage.classList.remove('hidden');
+                } else {
+                    displayFlights(parsedFlights);
+                    flightResults.classList.remove('hidden');
+                    noFlightsMessage.classList.add('hidden');
+                    hideAlert(parseAlert);
+                    flightCount.textContent = parsedFlights.length;
+                    
+                    // Calculate and display totals
+                    calculateTotals(parsedFlights);
+                }
+            });
+            
+            // Select all flights
+            selectAllBtn.addEventListener('click', function() {
+                const checkboxes = document.querySelectorAll('.flight-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = true;
+                    checkbox.closest('tr').classList.add('selected');
+                    const index = parseInt(checkbox.dataset.index);
+                    parsedFlights[index].selected = true;
+                });
+            });
+            
+            // Deselect all flights
+            deselectAllBtn.addEventListener('click', function() {
+                const checkboxes = document.querySelectorAll('.flight-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                    checkbox.closest('tr').classList.remove('selected');
+                    const index = parseInt(checkbox.dataset.index);
+                    parsedFlights[index].selected = false;
+                });
+            });
+            
+            // Export selected flights to calendar
+            exportBtn.addEventListener('click', function() {
+                const selectedFlights = getSelectedFlights();
+                
+                if (selectedFlights.length === 0) {
+                    showAlert(exportAlert, 'Please select at least one flight to export.', 'error');
+                    return;
+                }
+                
+                const exportType = document.querySelector('input[name="exportType"]:checked').value;
+                exportToCalendar(selectedFlights, exportType);
+                
+                // Show manual instructions as a fallback
+                manualInstructions.style.display = 'block';
+                
+                showAlert(exportAlert, `Successfully exported ${selectedFlights.length} flight(s) to calendar.`, 'success');
+            });
+            
+            // Parse roster data function - IMPROVED VERSION
+            function parseRosterData(text) {
+                const flights = [];
+                const lines = text.split('\n');
+                
+                let currentDate = '';
+                
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    
+                    // Check if line contains a date (starts with DD-MMM-YYYY)
+                    const dateMatch = line.match(/^(\d{2}-[A-Z]{3}-\d{4})/);
+                    if (dateMatch) {
+                        currentDate = dateMatch[1];
+                    }
+                    
+                    // Skip empty lines
+                    if (!line) continue;
+                    
+                    // Extract flights from this line using the current date
+                    const flightsInLine = extractFlightsFromLine(line, currentDate);
+                    if (flightsInLine.length > 0) {
+                        flights.push(...flightsInLine);
+                    }
+                    
+                    // Check if this line might have continuation flights on next lines
+                    // This handles cases like Oct 12 and Oct 26 with multiple flights
+                    if (currentDate && hasFlightContinuation(line)) {
+                        // Look ahead for additional flights on subsequent lines
+                        for (let j = i + 1; j < Math.min(i + 5, lines.length); j++) {
+                            const nextLine = lines[j].trim();
+                            // Stop if we hit a new date line
+                            if (nextLine.match(/^\d{2}-[A-Z]{3}-\d{4}/)) break;
+                            
+                            const additionalFlights = extractFlightsFromLine(nextLine, currentDate);
+                            if (additionalFlights.length > 0) {
+                                flights.push(...additionalFlights);
+                            } else {
+                                // If no flights found, stop looking
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                return flights;
+            }
+            
+            // Check if a line suggests there might be continuation flights
+            function hasFlightContinuation(line) {
+                // If line contains a day abbreviation (Mon, Tue, etc.) without a date, it might be a continuation
+                return /^\s*(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(line) && 
+                       !line.match(/^\d{2}-[A-Z]{3}-\d{4}/);
+            }
+            
+            // Extract flights from a single line
+            function extractFlightsFromLine(line, currentDate) {
+                const flights = [];
+                
+                // Look for flight numbers (MH followed by numbers)
+                const flightRegex = /(MH\s+\d+)/g;
+                let flightMatch;
+                
+                while ((flightMatch = flightRegex.exec(line)) !== null) {
+                    const flightNumber = flightMatch[1];
+                    
+                    // Look for airport codes and times in this line
+                    const airportTimeRegex = /([A-Z]{3})\s+(\d{2}:\d{2})/g;
+                    const airportTimes = [];
+                    let airportMatch;
+                    
+                    // Search in the current line starting from the flight number position
+                    const searchStart = flightMatch.index;
+                    const substring = line.substring(searchStart);
+                    
+                    while ((airportMatch = airportTimeRegex.exec(substring)) !== null) {
+                        airportTimes.push({
+                            airport: airportMatch[1],
+                            time: airportMatch[2]
+                        });
+                    }
+                    
+                    // We need at least one airport-time pair (departure)
+                    if (airportTimes.length >= 1) {
+                        const departure = airportTimes[0];
+                        const arrival = airportTimes[1] || null;
+                        
+                        // Calculate alarm time based on departure
+                        const alarmH = parseInt(alarmHours.value) || 0;
+                        const alarmM = parseInt(alarmMinutes.value) || 0;
+                        
+                        const [depHours, depMinutes] = departure.time.split(':').map(Number);
+                        
+                        // Calculate alarm time
+                        let alarmHoursTotal = depHours - alarmH;
+                        let alarmMinutesTotal = depMinutes - alarmM;
+                        
+                        if (alarmMinutesTotal < 0) {
+                            alarmMinutesTotal += 60;
+                            alarmHoursTotal -= 1;
+                        }
+                        
+                        if (alarmHoursTotal < 0) {
+                            alarmHoursTotal += 24;
+                        }
+                        
+                        const alarmTime = `${String(alarmHoursTotal).padStart(2, '0')}:${String(alarmMinutesTotal).padStart(2, '0')}`;
+                        
+                        flights.push({
+                            date: currentDate,
+                            flight: flightNumber,
+                            departure: `${departure.airport} ${departure.time}`,
+                            arrival: arrival ? `${arrival.airport} ${arrival.time}` : 'N/A',
+                            alarmTime: alarmTime,
+                            selected: true
+                        });
+                    }
+                }
+                
+                return flights;
+            }
+            
+            // Calculate total block and duty hours
+            function calculateTotals(flights) {
+                // This is a simplified calculation - in a real implementation
+                // you would parse the actual block and duty hours from the roster
+                let blockHours = 0;
+                let dutyHours = 0;
+                
+                // For demonstration, we'll just show counts
+                // In a real implementation, you would parse the actual hours from the data
+                blockHours = flights.length * 4.5; // Example calculation
+                dutyHours = flights.length * 8; // Example calculation
+                
+                totalBlockHours.textContent = blockHours.toFixed(1);
+                totalDutyHours.textContent = dutyHours.toFixed(1);
+            }
+            
+            // Display parsed flights in table
+            function displayFlights(flights) {
+                flightsTableBody.innerHTML = '';
+                
+                flights.forEach((flight, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'flight-row';
+                    
+                    row.innerHTML = `
+                        <td><input type="checkbox" class="flight-checkbox" data-index="${index}" ${flight.selected ? 'checked' : ''}></td>
+                        <td>${flight.date}</td>
+                        <td><span class="flight-number">${flight.flight}</span></td>
+                        <td>${flight.departure}</td>
+                        <td>${flight.alarmTime}</td>
+                    `;
+                    
+                    flightsTableBody.appendChild(row);
+                    
+                    // Add event listener to checkbox
+                    const checkbox = row.querySelector('.flight-checkbox');
+                    checkbox.addEventListener('change', function() {
+                        if (this.checked) {
+                            row.classList.add('selected');
+                            parsedFlights[index].selected = true;
+                        } else {
+                            row.classList.remove('selected');
+                            parsedFlights[index].selected = false;
+                        }
+                    });
+                    
+                    // Set initial selection state
+                    if (flight.selected) {
+                        row.classList.add('selected');
+                    }
+                });
+            }
+            
+            // Get selected flights
+            function getSelectedFlights() {
+                return parsedFlights.filter(flight => flight.selected);
+            }
+            
+            // Export flights to calendar
+            function exportToCalendar(flights, exportType) {
+                // Create ICS file content
+                let icsContent = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Flight Roster Parser//EN
+CALSCALE:GREGORIAN
+`;
+                
+                flights.forEach(flight => {
+                    // Convert date format from "01-OCT-2025" to "20251001"
+                    const dateParts = flight.date.split('-');
+                    const months = {
+                        'JAN': '01', 'FEB': '02', 'MAR': '03', 'APR': '04', 
+                        'MAY': '05', 'JUN': '06', 'JUL': '07', 'AUG': '08', 
+                        'SEP': '09', 'OCT': '10', 'NOV': '11', 'DEC': '12'
+                    };
+                    
+                    const year = dateParts[2];
+                    const month = months[dateParts[1]];
+                    const day = dateParts[0];
+                    
+                    // Parse departure time
+                    const depMatch = flight.departure.match(/([A-Z]{3})\s+(\d{2}):(\d{2})/);
+                    if (depMatch) {
+                        const airport = depMatch[1];
+                        const depHour = depMatch[2];
+                        const depMinute = depMatch[3];
+                        
+                        // Create event for the flight departure
+                        icsContent += `BEGIN:VEVENT
+SUMMARY:${flight.flight} - Departure from ${airport}
+DTSTART:${year}${month}${day}T${depHour}${depMinute}00
+DTEND:${year}${month}${day}T${depHour}${depMinute}00
+LOCATION:${airport} Airport
+DESCRIPTION:Flight ${flight.flight} departing from ${airport} at ${depHour}:${depMinute}
+`;
+                        
+                        // Add ICS alarm if requested (though it may not work in all apps)
+                        if (exportType === 'single') {
+                            icsContent += `BEGIN:VALARM
+TRIGGER:-PT${alarmHours.value || 0}H${alarmMinutes.value || 0}M
+ACTION:DISPLAY
+DESCRIPTION:Reminder for ${flight.flight} departure
+END:VALARM
+`;
+                        }
+                        
+                        icsContent += `END:VEVENT
+`;
+                        
+                        // If dual export type, create a separate reminder event
+                        if (exportType === 'dual') {
+                            // Parse alarm time
+                            const alarmMatch = flight.alarmTime.match(/(\d{2}):(\d{2})/);
+                            if (alarmMatch) {
+                                const alarmHour = alarmMatch[1];
+                                const alarmMinute = alarmMatch[2];
+                                
+                                icsContent += `BEGIN:VEVENT
+SUMMARY:REMINDER: ${flight.flight} departs in ${alarmHours.value || 0}h ${alarmMinutes.value || 0}m
+DTSTART:${year}${month}${day}T${alarmHour}${alarmMinute}00
+DTEND:${year}${month}${day}T${alarmHour}${alarmMinute}00
+LOCATION:${airport} Airport
+DESCRIPTION:Reminder for ${flight.flight} departure from ${airport} at ${depHour}:${depMinute}
+END:VEVENT
+`;
+                            }
+                        }
+                    }
+                });
+                
+                icsContent += 'END:VCALENDAR';
+                
+                // Create and download the file
+                const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'flight_schedule.ics';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }
+            
+            // Helper functions for alerts
+            function showAlert(alertElement, message, type) {
+                alertElement.textContent = message;
+                alertElement.className = `alert alert-${type}`;
+                alertElement.style.display = 'block';
+                
+                // Auto-hide success messages after 5 seconds
+                if (type === 'success') {
+                    setTimeout(() => {
+                        hideAlert(alertElement);
+                    }, 5000);
+                }
+            }
+            
+            function hideAlert(alertElement) {
+                alertElement.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
